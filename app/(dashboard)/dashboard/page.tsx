@@ -29,6 +29,8 @@ import {
 import { CreateTransactionModal } from "@/components/dashboard/create-transaction-modal";
 import { ReconcileModal } from "@/components/dashboard/reconcile-modal";
 import { AppleTrendChart } from "@/components/dashboard/apple-trend-chart";
+import { PeriodSelector } from "@/components/dashboard/period-selector";
+import { PegadaianGoldWidget } from "@/components/dashboard/gold-price-widget";
 import { Account } from "@/types/account";
 
 export default function DashboardPage() {
@@ -138,65 +140,48 @@ export default function DashboardPage() {
         </div>
       )}
       <div className="overview-grid">
-        <section className="balance-section" aria-label="Saldo rekening">
-          <p className="section-caption">Saldo tersedia</p>
-          {accountsQuery.isPending ? (
-            <div
-              className="balance-skeleton skeleton-block"
-              aria-label="Memuat saldo"
-            />
-          ) : (
-            <p className="balance-value">
-              {accountsQuery.isError && !accountsQuery.data
-                ? "—"
-                : formatIDR(balance).replace("Rp ", "Rp")}
-            </p>
-          )}
-          <p className="balance-note">
-            {accountsQuery.isError && !accountsQuery.data
-              ? "Saldo belum tersedia"
-              : `Tersebar di ${activeAccounts.length} rekening aktif`}
-          </p>
-          <Link className="text-action balance-link" href="/accounts">
-            Lihat rekening <ChevronRight size={17} />
-          </Link>
-        </section>
+        <div className="balance-column">
+          <section className="balance-section" aria-label="Saldo rekening">
+            <p className="section-caption">Saldo tersedia</p>
+            {accountsQuery.isPending ? (
+              <div
+                className="balance-skeleton skeleton-block"
+                aria-label="Memuat saldo"
+              />
+            ) : (
+              <p className="balance-value">
+                {accountsQuery.isError && !accountsQuery.data
+                  ? "—"
+                  : formatIDR(balance).replace("Rp ", "Rp")}
+              </p>
+            )}
+            <div className="balance-sub-row">
+              <p className="balance-note">
+                {accountsQuery.isError && !accountsQuery.data
+                  ? "Saldo belum tersedia"
+                  : `Tersebar di ${activeAccounts.length} rekening aktif`}
+              </p>
+              <Link className="text-action balance-link" href="/accounts">
+                Lihat rekening <ChevronRight size={15} />
+              </Link>
+            </div>
+          </section>
+
+          <PegadaianGoldWidget />
+        </div>
+
         <section
           className="monthly-panel surface"
           aria-label="Ringkasan periode"
         >
           <div className="monthly-heading">
             <div className="monthly-heading-inner">
-              <div>
-                <label className="sr-only" htmlFor="overview-period">
-                  Periode transaksi
-                </label>
-                <select
-                  id="overview-period"
-                  value={period}
-                  onChange={(e) => setPeriod(e.target.value)}
-                >
-                  <optgroup label="Periode">
-                    <option value="this_month">
-                      {getDateRangeForPeriod("this_month").label}
-                    </option>
-                    <option value="last_month">Bulan lalu</option>
-                    <option value="today">Hari ini</option>
-                    <option value="this_week">Minggu ini</option>
-                    <option value="last_week">Minggu lalu</option>
-                    <option value="all_time">Semua waktu</option>
-                  </optgroup>
-                  {months.length > 0 && (
-                    <optgroup label="Riwayat bulanan">
-                      {months.map((month) => (
-                        <option key={month.value} value={month.value}>
-                          {month.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
-              </div>
+              <PeriodSelector
+                period={period}
+                onChange={setPeriod}
+                months={months}
+                activeLabel={label}
+              />
 
               <div className="panel-view-toggle">
                 <button
