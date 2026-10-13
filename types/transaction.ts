@@ -33,6 +33,8 @@ export interface CreateTransactionInput {
 }
 
 export interface UpdateTransactionInput {
+  source_account_id?: number | null;
+  destination_account_id?: number | null;
   category_id?: number | null;
   merchant?: string | null;
   description?: string | null;

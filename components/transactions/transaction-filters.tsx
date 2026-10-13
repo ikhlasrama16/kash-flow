@@ -159,26 +159,31 @@ export function TransactionFilters({
       aria-label="Filter transaksi"
     >
       <div className="transaction-filter-primary">
-        <label className="transaction-search">
-          <Search aria-hidden="true" size={18} />
-          <Input
-            type="search"
+        <div className="relative flex-1 min-w-0">
+          <Search
+            aria-hidden="true"
+            size={17}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--app-muted)]"
+          />
+          <input
+            type="text"
             aria-label="Cari transaksi"
-            placeholder="Cari transaksi, merchant, atau deskripsi"
+            placeholder="Cari transaksi, merchant, atau deskripsi..."
             value={filters.search}
             onChange={(event) => patch({ search: event.target.value })}
+            className="w-full h-11 pl-11 pr-10 rounded-xl border border-[var(--app-line)] bg-[var(--app-icon)] text-sm text-[var(--foreground)] placeholder:text-[var(--app-muted)] transition-colors focus:outline-none focus:border-[var(--app-blue)] focus:ring-2 focus:ring-[var(--app-blue)]/20"
           />
           {filters.search && (
             <button
-              className="filter-icon-button"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--app-muted)] hover:text-[var(--foreground)] rounded-full hover:bg-[var(--app-line)] transition-colors cursor-pointer"
               type="button"
               aria-label="Hapus pencarian"
               onClick={() => patch({ search: "" })}
             >
-              <X size={17} />
+              <X size={16} />
             </button>
           )}
-        </label>
+        </div>
         <div
           className="segmented-control transaction-type-control"
           role="group"
