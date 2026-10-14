@@ -47,6 +47,11 @@
   }
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -61,6 +66,15 @@ body {
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+}
+
+button,
+a,
+[role="button"],
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 
 .tabular-nums {
@@ -1215,7 +1229,7 @@ button:disabled {
   width: min(330px, 90vw);
   max-height: 100dvh;
   height: 100dvh;
-  padding: 20px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
   background: var(--app-surface);
   color: var(--foreground);
   border: 0;
@@ -2015,7 +2029,7 @@ button:disabled {
     right: auto;
     display: flex;
     justify-content: space-between;
-    padding: 10px 19px 0;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 19px 0;
   }
   .mobile-brand {
     display: flex;
