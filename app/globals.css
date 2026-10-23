@@ -2126,6 +2126,7 @@ button:disabled {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
+    touch-action: none;
   }
   .dark .mobile-dock {
     background: color-mix(in srgb, var(--app-surface) 75%, transparent);
@@ -2133,6 +2134,61 @@ button:disabled {
       0 12px 36px -4px rgba(0, 0, 0, 0.5),
       0 4px 12px rgba(0, 0, 0, 0.3),
       inset 0 0.5px 0.5px rgba(255, 255, 255, 0.12);
+  }
+  .dock-slider-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    pointer-events: none;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 3px;
+    box-sizing: border-box;
+    transition: 
+      transform 0.22s cubic-bezier(0.2, 0.9, 0.4, 1.1),
+      opacity 0.18s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    will-change: transform, opacity;
+  }
+  .dock-glass-capsule {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(16px) saturate(190%);
+    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+      0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .dark .dock-glass-capsule {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.45),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+      0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .dock-glass-capsule::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.08) 45%,
+      transparent 100%
+    );
+    opacity: 0.85;
+    pointer-events: none;
   }
   .mobile-dock a {
     position: relative;
@@ -2152,72 +2208,16 @@ button:disabled {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
-    touch-action: manipulation;
+    touch-action: none;
     transform: scale(1) translateZ(0);
     transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.4, 1.1), color 0.15s ease;
     overflow: visible;
+    z-index: 1;
   }
-  .mobile-dock a:active,
   .mobile-dock a.is-pressed,
   .mobile-dock a[data-pressed="true"] {
-    transform: scale(0.92) translateZ(0);
+    transform: scale(0.94) translateZ(0);
     transition: transform 0.08s ease-out;
-  }
-  .dock-glass-capsule {
-    position: absolute;
-    inset: 2px 4px;
-    border-radius: 22px;
-    opacity: 0;
-    transform: scale(0.82) translateZ(0);
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-    transition: 
-      opacity 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1),
-      transform 0.22s cubic-bezier(0.2, 0.9, 0.4, 1.1),
-      background-color 0.15s ease,
-      box-shadow 0.15s ease,
-      border-color 0.15s ease;
-  }
-  .dock-glass-capsule::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.4) 0%,
-      rgba(255, 255, 255, 0.08) 45%,
-      transparent 100%
-    );
-    opacity: 0.85;
-    pointer-events: none;
-  }
-  .mobile-dock a:active .dock-glass-capsule,
-  .mobile-dock a.is-pressed .dock-glass-capsule,
-  .mobile-dock a[data-pressed="true"] .dock-glass-capsule {
-    opacity: 1;
-    transform: scale(1) translateZ(0);
-    background: rgba(0, 0, 0, 0.06);
-    backdrop-filter: blur(16px) saturate(190%);
-    -webkit-backdrop-filter: blur(16px) saturate(190%);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.85),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.04),
-      0 4px 14px rgba(0, 0, 0, 0.08);
-  }
-  .dark .mobile-dock a:active .dock-glass-capsule,
-  .dark .mobile-dock a.is-pressed .dock-glass-capsule,
-  .dark .mobile-dock a[data-pressed="true"] .dock-glass-capsule {
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(16px) saturate(190%);
-    -webkit-backdrop-filter: blur(16px) saturate(190%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.45),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.35),
-      0 6px 18px rgba(0, 0, 0, 0.45);
   }
   .mobile-dock svg,
   .mobile-dock .dock-icon {
@@ -2233,16 +2233,14 @@ button:disabled {
     z-index: 1;
     transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.4, 1.1), font-weight 0.15s ease;
   }
-  .mobile-dock a:active svg,
   .mobile-dock a.is-pressed svg,
   .mobile-dock a[data-pressed="true"] svg {
-    transform: scale(1.06);
-    stroke-width: 2;
+    transform: scale(1.08);
+    stroke-width: 2.1;
   }
-  .mobile-dock a:active .dock-label,
   .mobile-dock a.is-pressed .dock-label,
   .mobile-dock a[data-pressed="true"] .dock-label {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   .mobile-dock [aria-current="page"] {
     color: var(--app-blue);
@@ -2252,9 +2250,9 @@ button:disabled {
   }
   @media (prefers-reduced-motion: reduce) {
     .mobile-dock a,
-    .mobile-dock a:active,
     .mobile-dock a.is-pressed,
     .mobile-dock a[data-pressed="true"],
+    .dock-slider-pill,
     .dock-glass-capsule,
     .mobile-dock svg {
       transform: none !important;
