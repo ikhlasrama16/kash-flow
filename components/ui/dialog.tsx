@@ -18,13 +18,28 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   React.useEffect(() => {
     const element = dialog.current;
     const previousOverflow = document.body.style.overflow;
+    let frameId: number | null = null;
     if (open) {
       element?.showModal();
+      // Keep focus on the dialog container initially to prevent the browser from
+      // auto-focusing the close button with a visible focus ring on open.
+      element?.focus({ preventScroll: true });
+      frameId = requestAnimationFrame(() => {
+        if (
+          element &&
+          document.activeElement &&
+          element.contains(document.activeElement) &&
+          document.activeElement !== element
+        ) {
+          element.focus({ preventScroll: true });
+        }
+      });
       document.body.style.overflow = "hidden";
     } else {
       element?.close();
     }
     return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
       document.body.style.overflow = previousOverflow;
       element?.close();
     };
@@ -34,6 +49,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
     <DialogTitleId.Provider value={titleId}>
       <dialog
         ref={dialog}
+        tabIndex={-1}
         aria-labelledby={titleId}
         className="app-dialog"
         onCancel={() => onOpenChange(false)}
@@ -75,7 +91,7 @@ export function DialogTitle({
 }: React.HTMLAttributes<HTMLHeadingElement> & { onClose?: () => void }) {
   const titleId = React.useContext(DialogTitleId);
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex w-full items-center justify-between">
       <h2
         id={titleId}
         className={cn(

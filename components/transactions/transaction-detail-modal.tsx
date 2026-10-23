@@ -311,11 +311,9 @@ export function TransactionDetailModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogHeader>
-        <div className="flex items-center justify-between">
-          <DialogTitle onClose={() => onOpenChange(false)}>
-            {isEditing ? "Koreksi Transaksi" : "Detail Transaksi"}
-          </DialogTitle>
-        </div>
+        <DialogTitle onClose={() => onOpenChange(false)}>
+          {isEditing ? "Koreksi Transaksi" : "Detail Transaksi"}
+        </DialogTitle>
         <DialogDescription>
           ID Transaksi #{transaction.id} • Sumber: {transaction.source}
         </DialogDescription>
