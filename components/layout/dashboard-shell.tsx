@@ -21,7 +21,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       closeTimer.current = null;
     }
     dialog.classList.remove("is-closing");
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      dialog.focus({ preventScroll: true });
+    }
   }, []);
   const closeDrawer = useCallback(() => {
     const dialog = drawer.current;
@@ -58,6 +61,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <MobileNav />
       <dialog
         ref={drawer}
+        tabIndex={-1}
         className="navigation-dialog"
         onCancel={(event) => {
           event.preventDefault();
