@@ -18,6 +18,8 @@ interface CreateTransactionModalProps {
   accounts: Account[];
   categories: Category[];
   onDataChanged?: () => void;
+  initialVoiceDraft?: VoiceDraft;
+  hideVoiceInput?: boolean;
 }
 
 function getLocalDatetimeString(): string {
@@ -27,21 +29,33 @@ function getLocalDatetimeString(): string {
   return localDate.toISOString().slice(0, 16);
 }
 
+function getVoiceFields(draft: VoiceDraft, accounts: Account[], categories: Category[]) {
+  const activeAccounts = accounts.filter((account) => account.is_active);
+  return {
+    sourceAccountId: draft.type === "income" ? "" : matchVoiceName(draft.source, activeAccounts),
+    destinationAccountId: draft.type === "expense" ? "" : matchVoiceName(draft.destination, activeAccounts),
+    categoryId: draft.type === "transfer" ? "" : matchVoiceName(draft.description, categories.filter((category) => category.type === draft.type)),
+  };
+}
+
 export function CreateTransactionModal({
   open,
   onOpenChange,
   accounts,
   categories,
   onDataChanged,
+  initialVoiceDraft,
+  hideVoiceInput,
 }: CreateTransactionModalProps) {
   const queryClient = useQueryClient();
 
-  const [type, setType] = useState<TransactionType>("expense");
-  const [amountStr, setAmountStr] = useState("");
-  const [sourceAccountId, setSourceAccountId] = useState<string>("");
-  const [destinationAccountId, setDestinationAccountId] = useState<string>("");
-  const [categoryId, setCategoryId] = useState<string>("");
-  const [description, setDescription] = useState("");
+  const voiceFields = initialVoiceDraft ? getVoiceFields(initialVoiceDraft, accounts, categories) : null;
+  const [type, setType] = useState<TransactionType>(initialVoiceDraft?.type ?? "expense");
+  const [amountStr, setAmountStr] = useState(initialVoiceDraft ? String(initialVoiceDraft.amount) : "");
+  const [sourceAccountId, setSourceAccountId] = useState(voiceFields?.sourceAccountId ?? "");
+  const [destinationAccountId, setDestinationAccountId] = useState(voiceFields?.destinationAccountId ?? "");
+  const [categoryId, setCategoryId] = useState(voiceFields?.categoryId ?? "");
+  const [description, setDescription] = useState(initialVoiceDraft?.description ?? "");
   const [occurredAt, setOccurredAt] = useState<string>(getLocalDatetimeString);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,12 +95,12 @@ export function CreateTransactionModal({
   const filteredCategories = categories.filter((c) => c.type === type);
 
   function applyVoiceDraft(draft: VoiceDraft) {
-    const activeAccounts = accounts.filter((account) => account.is_active);
+    const fields = getVoiceFields(draft, accounts, categories);
     setType(draft.type);
     setAmountStr(String(draft.amount));
-    setSourceAccountId(draft.type === "income" ? "" : matchVoiceName(draft.source, activeAccounts));
-    setDestinationAccountId(draft.type === "expense" ? "" : matchVoiceName(draft.destination, activeAccounts));
-    setCategoryId(draft.type === "transfer" ? "" : matchVoiceName(draft.description, categories.filter((category) => category.type === draft.type)));
+    setSourceAccountId(fields.sourceAccountId);
+    setDestinationAccountId(fields.destinationAccountId);
+    setCategoryId(fields.categoryId);
     setDescription(draft.description ?? "");
     setError(null);
   }
@@ -160,7 +174,7 @@ export function CreateTransactionModal({
         </div>
       )}
 
-      <VoiceTransactionInput onDraft={applyVoiceDraft} disabled={mutation.isPending} />
+      {!hideVoiceInput && <VoiceTransactionInput onDraft={applyVoiceDraft} disabled={mutation.isPending} />}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Type Selector */}

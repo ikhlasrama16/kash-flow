@@ -11,6 +11,8 @@ import {
 import { TransactionTable } from "@/components/transactions/transaction-table";
 import { TransactionDetailModal } from "@/components/transactions/transaction-detail-modal";
 import { CreateTransactionModal } from "@/components/dashboard/create-transaction-modal";
+import { VoiceTransactionInput } from "@/components/dashboard/voice-transaction-input";
+import type { VoiceDraft } from "@/lib/voice-transaction";
 import { getTransactions } from "@/lib/api/transactions";
 import { getAccounts } from "@/lib/api/accounts";
 import { getCategories } from "@/lib/api/categories";
@@ -35,6 +37,7 @@ export default function TransactionsPage() {
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [voiceDraft, setVoiceDraft] = useState<VoiceDraft | null>(null);
 
   const {
     data: transactionsData,
@@ -215,10 +218,20 @@ export default function TransactionsPage() {
         onDataChanged={loadData}
       />
 
-      {/* Create Modal */}
+      <VoiceTransactionInput floating disabled={createModalOpen || Boolean(selectedTransaction)} onDraft={(draft) => {
+        setVoiceDraft(draft);
+        setCreateModalOpen(true);
+      }} />
+
       <CreateTransactionModal
+        key={voiceDraft ? "voice" : "manual"}
         open={createModalOpen}
-        onOpenChange={setCreateModalOpen}
+        onOpenChange={(open) => {
+          setCreateModalOpen(open);
+          if (!open) setVoiceDraft(null);
+        }}
+        initialVoiceDraft={voiceDraft ?? undefined}
+        hideVoiceInput
         accounts={accounts}
         categories={categories}
         onDataChanged={loadData}
