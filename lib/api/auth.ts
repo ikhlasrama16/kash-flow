@@ -1,3 +1,4 @@
+import { voiceSettingsKey } from "../voice-transaction";
 import { apiClient } from "./client";
 import { User, LoginRequest } from "@/types/auth";
 
@@ -32,6 +33,11 @@ export async function getCurrentUser(signal?: AbortSignal): Promise<User> {
  * Backend invalidates the session in DB and clears the HttpOnly cookie.
  */
 export async function logoutUser(): Promise<void> {
+  try {
+    sessionStorage.removeItem(voiceSettingsKey);
+  } catch {
+    // Storage can be unavailable in private browser contexts.
+  }
   try {
     await apiClient<void>("/api/v1/auth/logout", {
       method: "POST",

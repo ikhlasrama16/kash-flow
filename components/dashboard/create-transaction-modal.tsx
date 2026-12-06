@@ -8,6 +8,8 @@ import { Account } from "@/types/account";
 import { Category } from "@/types/category";
 import { TransactionType } from "@/types/transaction";
 import { createTransaction } from "@/lib/api/transactions";
+import { VoiceTransactionInput } from "./voice-transaction-input";
+import { matchVoiceName, type VoiceDraft } from "@/lib/voice-transaction";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface CreateTransactionModalProps {
@@ -78,6 +80,17 @@ export function CreateTransactionModal({
 
   const filteredCategories = categories.filter((c) => c.type === type);
 
+  function applyVoiceDraft(draft: VoiceDraft) {
+    const activeAccounts = accounts.filter((account) => account.is_active);
+    setType(draft.type);
+    setAmountStr(String(draft.amount));
+    setSourceAccountId(draft.type === "income" ? "" : matchVoiceName(draft.source, activeAccounts));
+    setDestinationAccountId(draft.type === "expense" ? "" : matchVoiceName(draft.destination, activeAccounts));
+    setCategoryId(draft.type === "transfer" ? "" : matchVoiceName(draft.description, categories.filter((category) => category.type === draft.type)));
+    setDescription(draft.description ?? "");
+    setError(null);
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -135,7 +148,7 @@ export function CreateTransactionModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogHeader>
-        <DialogTitle onClose={() => onOpenChange(false)}>Catat Transaksi Manual</DialogTitle>
+        <DialogTitle onClose={() => onOpenChange(false)}>Catat Transaksi</DialogTitle>
         <DialogDescription>
           Tambahkan transaksi pemasukan, pengeluaran, atau transfer dana antar rekening.
         </DialogDescription>
@@ -146,6 +159,8 @@ export function CreateTransactionModal({
           {error}
         </div>
       )}
+
+      <VoiceTransactionInput onDraft={applyVoiceDraft} disabled={mutation.isPending} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Type Selector */}

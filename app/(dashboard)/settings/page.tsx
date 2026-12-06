@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/finance";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 import { usePwa } from "@/components/providers/pwa-provider";
+import { VoiceSettings } from "@/components/settings/voice-settings";
 import { checkLiveness, checkReadiness } from "@/lib/api/health";
 
 export default function SettingsPage() {
@@ -86,6 +87,8 @@ export default function SettingsPage() {
           Memasang KashFlow sebagai PWA menghadirkan pengalaman layar penuh layaknya aplikasi native iOS.
         </p>
       </section>
+
+      <VoiceSettings />
 
       <section>
         <div className="section-heading">
